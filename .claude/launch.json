@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "juatz-local", "runtimeExecutable": "node", "runtimeArgs": ["scripts/dev-local.mjs", "--prod"], "port": 5173 }
+  ]
+}

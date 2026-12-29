@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@theme {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --color-ink: #0c1c3f;
+  --color-deep: #0b2a6b;
+  --color-blue: #1549b5;
+  --color-sky: #e9effb;
+  --color-gold: #f5b301;
+  --color-goldsoft: #fff3cf;
+  --color-line: #ccd6ea;
+  --color-quiet: #51607f;
+  --color-ok: #0d6b48;
+  --color-bad: #b3261e;
+}
+
+@layer base {
+  html { color: var(--color-ink); background: #fff; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
+  a, button, input, select, textarea, summary { outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--color-gold); }
+  button, summary { cursor: pointer; }
+  button:disabled { opacity: 0.6; cursor: wait; }
+}
+
+@layer components {
+  /* The border of a kanga cloth. */
+  .kanga {
+    height: 28px;
+    background: var(--color-deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28'%3E%3Cpath d='M0 0h56v3H0zM0 25h56v3H0z' fill='%23f5b301'/%3E%3Cpath d='M28 5l11 9-11 9-11-9z' fill='%23f5b301'/%3E%3Cpath d='M28 9.500l5.500 4.500-5.500 4.500-5.500-4.500z' fill='%230b2a6b'/%3E%3Cpath d='M0 5l11 9-11 9zM56 5L45 14l11 9z' fill='%23fff'/%3E%3Ccircle cx='28' cy='14' r='1.800' fill='%23fff'/%3E%3Ccircle cx='14' cy='7.500' r='1.600' fill='%23f5b301'/%3E%3Ccircle cx='14' cy='20.500' r='1.600' fill='%23f5b301'/%3E%3Ccircle cx='42' cy='7.500' r='1.600' fill='%23f5b301'/%3E%3Ccircle cx='42' cy='20.500' r='1.600' fill='%23f5b301'/%3E%3C/svg%3E") center / 56px 28px repeat-x;
+  }
+  .wrap { width: 100%; max-width: 68rem; margin-inline: auto; padding-inline: 1rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.5rem 1.1rem; border-radius: 0.5rem; font-weight: 600; border: 1.5px solid transparent; }
+  .btn-main { background: var(--color-gold); color: var(--color-ink); }
+  .btn-main:hover { background: #ffc525; }
+  .btn-blue { background: var(--color-blue); color: #fff; }
+  .btn-blue:hover { background: var(--color-deep); }
+  .btn-line { border-color: var(--color-line); background: #fff; color: var(--color-ink); }
+  .btn-line:hover { border-color: var(--color-blue); }
+  .field { width: 100%; min-height: 2.75rem; padding: 0.55rem 0.75rem; border: 1.5px solid #8b9ab8; border-radius: 0.5rem; background: #fff; font-size: 1rem; }
+  .field[aria-invalid="true"] { border-color: var(--color-bad); }
+  .link { color: var(--color-blue); text-decoration: underline; text-underline-offset: 3px; }
+}
+
+@media print { .no-print { display: none !important; } }
