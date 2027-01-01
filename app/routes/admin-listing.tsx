@@ -44,7 +44,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     return reply({ done: "Status changed." });
   } catch (error) {
     if (!(error instanceof DbError)) throw error;
-    return reply({ errors: { form: error.message.includes("NEEDS_SOURCE") ? "Opportunities need a closing date and an official link or source before publishing." : "The database refused this change. Check the answers." } });
+    return reply({ errors: { form: error.message.includes("NEEDS_SOURCE") ? "Opportunities need a closing date and an official link or source. Nothing was changed." : "The database refused this change. Check the answers." } });
   }
 }
 

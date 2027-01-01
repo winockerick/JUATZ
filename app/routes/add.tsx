@@ -3,32 +3,44 @@ import { useEffect, useRef } from "react";
 import { data, Form, Link, useNavigation } from "react-router";
 import type { Route } from "./+types/add";
 import { ListingFields, Text } from "~/components/fields";
-import { call, DbError, getTaxonomy } from "~/lib/db.server";
+import { call, DbError, formSecret, getTaxonomy } from "~/lib/db.server";
+import { checkSeal, makeSeal, type Seal } from "~/lib/form-seal.server";
 import { pageMeta } from "~/lib/format";
 import { readForm, submissionSchema, type Errors } from "~/lib/listing-form";
 
 export const meta: Route.MetaFunction = () => pageMeta("Add a listing | Juatz", "Put your business, service, job or favourite place on Juatz for free.");
 
 export async function loader({ request }: Route.LoaderArgs) {
-  return data({ taxonomy: await getTaxonomy(), section: new URL(request.url).searchParams.get("section"), key: randomUUID() }, { headers: { "Cache-Control": "no-store" } });
+  return data({ taxonomy: await getTaxonomy(), section: new URL(request.url).searchParams.get("section"), seal: makeSeal(formSecret(), randomUUID()) }, { headers: { "Cache-Control": "no-store" } });
 }
 
-export async function action({ request }: Route.ActionArgs) {
+const LIMITS = {
+  TOO_MANY_CONNECTION: "Many listings were sent from your internet connection. Please wait an hour and send again. Nothing you wrote is lost.",
+  TOO_MANY_TOTAL: "We are receiving too many listings right now. Please wait an hour and send again. Nothing you wrote is lost.",
+  TOO_MANY: "You have sent many listings today. Please continue tomorrow.",
+};
+
+export async function action({ request, context }: Route.ActionArgs) {
   const form = await request.formData();
   if (form.get("nickname")) return { reference: "JTZ-RECEIVED" }; // only robots fill the hidden box
   const { data: input, errors } = readForm(submissionSchema, form);
   if (errors) return data({ errors }, { status: 400 });
+  const sealed = checkSeal(formSecret(), input.request_key, String(form.get("stamp") ?? ""));
+  if (sealed !== "ok") {
+    const message = sealed === "fast" ? "That was very quick. Please check your answers and send again." : "This page was open during an update. Please wait a few seconds and send again. Nothing you wrote is lost.";
+    return data({ errors: { form: message } as Record<string, string>, ...(sealed === "bad" && { seal: makeSeal(formSecret(), input.request_key) }) }, { status: 400 });
+  }
   const taxonomy = await getTaxonomy();
   const section = taxonomy.categories.find((c) => c.slug === input.category_slug)?.section;
   if (!section) return data({ errors: { category_slug: "Choose a category" } }, { status: 400 });
   if (section === "opportunities" && (!input.expires_on || !input.website))
     return data({ errors: { ...(!input.expires_on && { expires_on: "Add the closing date" }), ...(!input.website && { website: "Add the official link" }) } as Record<string, string> }, { status: 400 });
   try {
-    return { reference: await call<string>("submit_listing", { p: input }) };
+    return { reference: await call<string>("submit_listing", { p: { ...input, visitor: context.visitorIp ?? null } }) };
   } catch (error) {
     if (!(error instanceof DbError)) throw error;
-    const form = error.message.includes("TOO_MANY") ? "You have sent many listings today. Please continue tomorrow." : "We could not save this. Check your answers and try again.";
-    return data({ errors: { form } as Record<string, string> }, { status: 400 });
+    const limit = LIMITS[error.message as keyof typeof LIMITS];
+    return data({ errors: { form: limit ?? "We could not save this. Check your answers and try again." } as Record<string, string> }, { status: limit ? 429 : 400 });
   }
 }
 
@@ -36,6 +48,7 @@ export default function Add({ loaderData, actionData }: Route.ComponentProps) {
   const busy = useNavigation().formMethod === "POST";
   const top = useRef<HTMLDivElement>(null);
   const errors: Errors | undefined = actionData && "errors" in actionData ? actionData.errors : undefined;
+  const seal = (actionData as { seal?: Seal } | undefined)?.seal ?? loaderData.seal;
   useEffect(() => {
     if (!errors) return;
     const first = document.querySelector<HTMLElement>("[aria-invalid=true]");
@@ -59,7 +72,8 @@ export default function Add({ loaderData, actionData }: Route.ComponentProps) {
         <div ref={top} tabIndex={-1} role="alert" className="outline-none">
           {errors && <p className="rounded-lg border-2 border-bad p-3 font-semibold text-bad">{errors.form ?? "Please fix the marked answers. Nothing you wrote is lost."}</p>}
         </div>
-        <input type="hidden" name="request_key" value={loaderData.key} />
+        <input type="hidden" name="request_key" value={seal.key} />
+        <input type="hidden" name="stamp" value={seal.stamp} />
         <div hidden><label>Leave this empty<input name="nickname" tabIndex={-1} autoComplete="off" /></label></div>
         <ListingFields taxonomy={loaderData.taxonomy} errors={errors} section={loaderData.section} />
         <fieldset className="space-y-5 rounded-xl bg-sky p-5">

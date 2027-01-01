@@ -6,7 +6,8 @@ import { pageMeta, SITE } from "~/lib/format";
 import type { Card } from "~/lib/types";
 
 export const meta: Route.MetaFunction = () => pageMeta("Juatz: find places, businesses, jobs and services in Tanzania", SITE.promise);
-export const headers = () => ({ "Cache-Control": "public, max-age=0, s-maxage=60" });
+// Each page carries a one-time script password, so a shared cache must not keep it.
+export const headers = () => ({ "Cache-Control": "private, no-cache" });
 
 export async function loader() {
   const [taxonomy, home] = await Promise.all([getTaxonomy(), call<{ counts: Record<string, number>; latest: Card[] }>("home")]);

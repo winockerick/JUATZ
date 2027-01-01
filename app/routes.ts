@@ -18,4 +18,6 @@ export default [
   route("logout", "routes/logout.ts"),
   route("sitemap.xml", "routes/sitemap.ts"),
   route("robots.txt", "routes/robots.ts"),
+  route("health", "routes/health.ts"),
+  route("health/database", "routes/health-database.ts"),
 ] satisfies RouteConfig;

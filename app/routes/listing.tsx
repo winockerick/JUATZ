@@ -14,14 +14,15 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   if (!listing) throw data(null, { status: 404 });
   return { listing, url: `${siteUrl(request)}/listing/${listing.slug}` };
 }
-export const headers = () => ({ "Cache-Control": "public, max-age=0, s-maxage=60" });
+// Each page carries a one-time script password, so a shared cache must not keep it.
+export const headers = () => ({ "Cache-Control": "private, no-cache" });
 
-export async function action({ params, request }: Route.ActionArgs) {
+export async function action({ params, request, context }: Route.ActionArgs) {
   const form = await request.formData();
   const reason = String(form.get("reason") ?? "");
   if (!(reason in REASONS)) return { error: "Choose what is wrong" };
   try {
-    await call("report_listing", { p_slug: params.slug, p_reason: reason, p_details: String(form.get("details") ?? "").slice(0, 1000) });
+    await call("report_listing", { p_slug: params.slug, p_reason: reason, p_details: String(form.get("details") ?? "").slice(0, 1000), p_visitor: context.visitorIp ?? null });
     return { sent: true };
   } catch (error) {
     if (error instanceof DbError) return { error: "We could not save your report. Please try again later." };

@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { addUser, as, createLocalDb } from "./local-db.mjs";
 
-const PORT = 54399;
+const PORT = Number(process.env.DB_PORT ?? 54399);
 const WEB = process.env.PORT ?? "5173";
 const ADMIN = { email: "admin@juatz.test", password: "local-only" }; // works only in this throwaway database
 const prod = process.argv.includes("--prod");
@@ -45,10 +45,11 @@ createServer(async (req, res) => {
     send(400, { code: error.code, message: error.message, details: null, hint: null });
   }
 }).listen(PORT, "127.0.0.1", () => {
-  const bin = prod ? ["node_modules/@react-router/serve/bin.js", "./build/server/index.js"] : ["node_modules/@react-router/dev/bin.js", "dev", "--port", WEB];
+  const bin = prod ? ["server.mjs"] : ["node_modules/@react-router/dev/bin.js", "dev", "--port", WEB];
   const app = spawn(process.execPath, bin, {
     stdio: "inherit",
-    env: { ...process.env, PORT: WEB, SUPABASE_URL: `http://127.0.0.1:${PORT}`, SUPABASE_ANON_KEY: "local", SITE_URL: `http://localhost:${WEB}` },
+    env: { ...process.env, PORT: WEB, SUPABASE_URL: `http://127.0.0.1:${PORT}`, SUPABASE_ANON_KEY: "local", SITE_URL: process.env.SITE_URL ?? `http://localhost:${WEB}` },
   });
   app.on("exit", (code) => process.exit(code ?? 0));
+  process.on("disconnect", () => app.kill()); // the tests close it this way
 });

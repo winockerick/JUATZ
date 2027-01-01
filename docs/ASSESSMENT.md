@@ -17,7 +17,7 @@ Juatz starts from an empty folder. This covers the first version, what was borro
 | Choice | Why |
 | --- | --- |
 | React + Vite with server rendering | A plain Vite app sends Google and WhatsApp previews an empty page. |
-| No separate Express server | The same app handles the server work. One less thing to host. |
+| No separate backend | The same app handles the server work. One less thing to host. `server.mjs` only starts it, adds security headers and reads the visitor's address. |
 | Supabase, functions only | Tables are closed to browsers, so moderation cannot be bypassed with the public key. |
 | No visitor accounts yet | Saving works on the device. Accounts belong to stage 2. |
 
@@ -51,10 +51,10 @@ Missing:
 | Risk | Answer |
 | --- | --- |
 | Job scams | A closing date and an official link are required. Check each link yourself. |
-| Old phone numbers | Changing a number removes the Verified mark. Re-check listings every six months. |
-| Spam | Limits per phone number and per hour, and nothing appears without approval. A determined attacker could still fill the hourly limit and block others. Add a CAPTCHA if that happens. |
+| Old phone numbers | Changing the name, a number, the website or the email removes the Verified mark. Re-check listings every six months. |
+| Spam | Limits for each phone number and each internet connection, a sealed form that stops simple robots, and nothing appears without approval. Add a CAPTCHA if robots still get through. |
 | Personal data | You hold people's names and numbers. Check your duties under Tanzania's Personal Data Protection Act before launch. |
-| Losing data | The free database plan has no automatic backups. Export weekly. |
+| Losing data | The free database plan has no automatic backups. Set up the nightly backup in BACKUP_AND_MONITORING.md. |
 
 ## 6. First 30 days
 

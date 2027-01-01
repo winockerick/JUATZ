@@ -8,7 +8,7 @@ import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 
 const root = new URL("../supabase/", import.meta.url);
 
-const SUPABASE_BASE = `
+export const SUPABASE_BASE = `
   create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
   create schema auth; create schema extensions;
   grant usage on schema auth, extensions to anon, authenticated, service_role;
@@ -20,17 +20,23 @@ const SUPABASE_BASE = `
   create function auth.role() returns text language sql stable as
     $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role' $$;
   grant execute on all functions in schema auth to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+  alter default privileges for role postgres in schema public grant all on tables to anon, authenticated, service_role;
+  alter default privileges for role postgres in schema public grant all on functions to anon, authenticated, service_role;
+  alter default privileges for role postgres in schema public grant all on sequences to anon, authenticated, service_role;
   alter database postgres set search_path = public, extensions;
   set search_path = public, extensions;
 `;
 
-export async function createLocalDb({ migrations = Infinity, seeds = ["seed.sql", "seed_places.sql"] } = {}) {
+export const migrationFiles = async () => (await readdir(new URL("migrations/", root))).sort();
+async function migrate(db, { from = 0, to } = {}) {
+  for (const file of (await migrationFiles()).slice(from, to)) await db.exec(await readFile(new URL(`migrations/${file}`, root), "utf8"));
+}
+
+export async function createLocalDb({ migrations, seeds = ["seed.sql", "seed_places.sql"] } = {}) {
   const db = await PGlite.create({ extensions: { pg_trgm, pgcrypto } });
   await db.exec(SUPABASE_BASE);
-  const files = (await readdir(new URL("migrations/", root))).sort().slice(0, migrations);
-  for (const file of files) await db.exec(await readFile(new URL(`migrations/${file}`, root), "utf8"));
+  db.migrate = (range) => migrate(db, range);
+  await db.migrate({ to: migrations });
   for (const file of seeds) await db.exec(await readFile(new URL(file, root), "utf8"));
   return db;
 }

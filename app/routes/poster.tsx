@@ -1,11 +1,13 @@
 import QRCode from "qrcode";
 import { data } from "react-router";
 import type { Route } from "./+types/poster";
+import styles from "~/poster.css?url&no-inline";
 import { Logo } from "~/components/ui";
 import { call, siteUrl } from "~/lib/db.server";
 import { placeOf } from "~/lib/format";
 import type { Listing } from "~/lib/types";
 
+export const links: Route.LinksFunction = () => [{ rel: "stylesheet", href: styles }];
 export const meta: Route.MetaFunction = ({ loaderData }) => [{ title: `${loaderData?.name ?? "Poster"} QR poster | Juatz` }, { name: "robots", content: "noindex" }];
 
 export async function loader({ params, request }: Route.LoaderArgs) {
@@ -20,7 +22,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 export default function Poster({ loaderData: d }: Route.ComponentProps) {
   return (
     <main className="mx-auto max-w-[148mm] p-4 print:p-0">
-      <style>{"@page{size:A5;margin:0}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}"}</style>
       <div className="no-print mb-4 flex items-center justify-between gap-3">
         <a className="link" href={`/listing/${d.slug}`}>Back to listing</a>
         <button type="button" className="btn btn-blue" onClick={() => window.print()}>Print</button>

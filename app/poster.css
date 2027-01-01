@@ -1,0 +1,3 @@
+/* Only the poster page loads this: one A5 sheet, colours printed as seen. */
+@page { size: A5; margin: 0; }
+* { print-color-adjust: exact; -webkit-print-color-adjust: exact; }

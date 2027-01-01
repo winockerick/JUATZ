@@ -19,6 +19,9 @@ async function run<T>(client: SupabaseClient, fn: string, args?: object): Promis
   return data as T;
 }
 
+/** Seals the public form. Derived from a value that only the server has, so there is nothing more to set up. */
+export const formSecret = () => settings().key;
+
 let visitor: SupabaseClient | undefined;
 /** Calls a public database function. Never carries anybody's login. */
 export function call<T>(fn: string, args?: object): Promise<T> {

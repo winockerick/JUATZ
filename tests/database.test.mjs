@@ -4,7 +4,7 @@ import { before, test } from "node:test";
 import { addUser, as, createLocalDb } from "../scripts/local-db.mjs";
 
 let db, admin, member;
-const PUBLIC = ["get_listing", "home", "log_search", "report_listing", "search_listings", "sitemap", "submit_listing", "taxonomy", "track"];
+const PUBLIC = ["get_listing", "health", "home", "log_search", "report_listing", "search_listings", "sitemap", "submit_listing", "taxonomy", "track"];
 
 /** Calls a function by name like Supabase does. */
 const call = (who, fn, args = {}) =>
