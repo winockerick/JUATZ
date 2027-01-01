@@ -1,5 +1,7 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/home";
+import dhowLarge from "~/images/dhow-dar-es-salaam-1600.jpg";
+import dhowSmall from "~/images/dhow-dar-es-salaam-800.jpg";
 import { ListingRow, SearchBox } from "~/components/ui";
 import { call, getTaxonomy } from "~/lib/db.server";
 import { pageMeta, SITE } from "~/lib/format";
@@ -17,13 +19,16 @@ export async function loader() {
 export default function Home({ loaderData: { sections, counts, latest } }: Route.ComponentProps) {
   return (
     <>
-      <section className="bg-deep text-white">
-        <div className="wrap pb-10 pt-8 sm:pb-16 sm:pt-14">
+      <section className="hero bg-deep text-white">
+        {/* Decoration only, so screen readers skip it. The credit is required by its licence. */}
+        <img className="hero-photo" src={dhowLarge} srcSet={`${dhowSmall} 800w, ${dhowLarge} 1600w`} sizes="(min-width: 64rem) 75vw, 100vw" alt="" width="1600" height="928" fetchPriority="high" />
+        <div className="wrap relative pb-40 pt-8 sm:pt-14 lg:pb-16">
           <h1 className="max-w-[18ch] text-4xl sm:text-6xl">What do you want to find in Tanzania?</h1>
           <p className="mt-4 max-w-prose text-lg text-[#d5e0f7]">Places, businesses, jobs and skilled people. Search in English or Kiswahili.</p>
           <div className="mt-6 max-w-2xl"><SearchBox /></div>
+          <p className="mt-6 text-sm text-[#d5e0f7]">Sunrise at Bahari Beach, Dar es Salaam. <Link className="underline" to="/about#photo">Photo: Andrew Moore</Link></p>
         </div>
-        <div className="kanga" aria-hidden="true" />
+        <div className="kanga relative" aria-hidden="true" />
       </section>
       <section className="wrap mt-10" aria-label="Browse">
         <ul className="grid border-t border-line sm:grid-cols-2 lg:grid-cols-5 lg:border-t-0">
