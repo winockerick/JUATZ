@@ -3,7 +3,11 @@
 const base = (process.argv[2] ?? process.env.SITE_URL ?? "").replace(/\/$/, "");
 if (!/^https?:\/\//.test(base)) { console.error("Give the address: npm run check:site -- https://your-address"); process.exit(2); }
 
-const get = (path) => fetch(base + path, { redirect: "manual", signal: AbortSignal.timeout(15_000) });
+// For the test site, set STAGING_PASSWORD first. It is sent only over https, or to this computer.
+const password = process.env.STAGING_PASSWORD;
+const safe = base.startsWith("https:") || ["localhost", "127.0.0.1"].includes(new URL(base).hostname);
+const headers = password && safe ? { Authorization: `Basic ${Buffer.from(`juatz:${password}`).toString("base64")}` } : {};
+const get = (path) => fetch(base + path, { headers, redirect: "manual", signal: AbortSignal.timeout(15_000) });
 const checks = {
   "website answers": async () => (await get("/health")).status === 200,
   "database answers and can save": async () => (await get("/health/database")).status === 200,

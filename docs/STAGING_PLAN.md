@@ -1,6 +1,6 @@
 # Staging deployment plan
 
-**Waiting for approval. Nothing below has been done.** Prepared on 1 January 2027 for the code as it is: one Node.js program
+**Approval A was given on 1 January 2027, and section 3 is done. Nothing has been deployed.** Prepared on 1 January 2027 for the code as it is: one Node.js program
 (React Router, `server.mjs`) and one Supabase database.
 
 ## 1. What staging must prove
@@ -24,15 +24,17 @@ with Supabase, real phones, and an alert that arrives.
 Rules: no real person's data in staging, no production key on a computer used for staging tests, and no copying of a database from one to the
 other. Production starts from the migrations, not from staging. Production is not created in this plan.
 
-## 3. One small change first
+## 3. One small change first (done)
 
 Render can block visitors by IP address only on its Scale and Enterprise plans, so anybody with the address could open the test site, and Google
-could list it. I propose, before staging:
+could list it. Added before staging:
 
 - a `STAGING_PASSWORD` setting: when it is set, the whole site asks for a shared password, except `/health` and `/health/database`, and tells
-  search engines to stay away. When it is not set, nothing changes;
-- tests for both cases;
-- a GitHub check that runs the tests on every upload.
+  search engines to stay away. When it is not set, nothing changes. The code is in `server/staging.mjs`;
+- 7 tests for both cases, in `tests/staging.test.mjs` and `tests/site/staging.test.mjs`;
+- a GitHub check, `.github/workflows/check.yml`, that runs every test and the build on every upload.
+
+When the browser asks, type any user name and the shared password.
 
 ## 4. Hosting
 
@@ -58,7 +60,7 @@ You type these into Render yourself. Never paste them in a chat, an email or a f
 | `SITE_URL` | No | `https://` and the staging address, no `/` at the end | Render |
 | `CLIENT_IP_HEADER` | No | `cf-connecting-ip`, until test 6 proves it | This plan |
 | `NODE_VERSION` | No | `26.15.1`, the version that was tested. Without it, our `>=22.12` would bring in a newer one by surprise | This plan |
-| `STAGING_PASSWORD` | Yes | A long random one, in a password manager. Needs the change in section 3 | You |
+| `STAGING_PASSWORD` | Yes | A random one of 16 characters or more, in a password manager | You |
 | `PORT` | No | Leave it out. Render sets it | |
 
 Only on the computer that makes backups: `BACKUP_DATABASE_URL` (secret), `BACKUP_DIR`, `RESTORE_DATABASE_URL` (secret), and `PG_BIN` if needed.
@@ -85,7 +87,7 @@ you start again with an empty project; in production you would restore a backup 
 
 | Step | What | Who | Stop if |
 | --- | --- | --- | --- |
-| 1 | Save the waiting work. Make and test the change in section 3 | Claude, after approval A | A test fails |
+| 1 | Save the waiting work. Make and test the change in section 3 | Done | |
 | 2 | Create company accounts for email, Supabase and Render, with two-step sign-in. Accept their terms | **You** | |
 | 3 | Create the Supabase project, run the files, turn off sign-ups, create the admin | You, with guidance | Any error |
 | 4 | Create the Render service and type in the settings | You, with guidance | |
@@ -98,7 +100,8 @@ you start again with an empty project; in production you would restore a backup 
 
 | # | Test | Passes when |
 | --- | --- | --- |
-| 1 | `npm run check:site -- https://staging-address` | All five lines say ok |
+| 1 | `npm run check:site -- https://staging-address`, with `STAGING_PASSWORD` set in that window | All five lines say ok |
+| 1b | Open the address in a private window, without the password | Only "This is a private test site" |
 | 2 | Open every page on a computer, an Android phone and an iPhone | Nothing is broken or blocked by the security policy |
 | 3 | Call the database directly with the publishable key: read each table, and call each admin function | All refused. Only the ten public functions answer |
 | 4 | Sign in, wrong password, sign out, an account that is not an admin | Only the admin gets in. The cookie is `Secure` and `HttpOnly` |
@@ -110,7 +113,7 @@ you start again with an empty project; in production you would restore a backup 
 | 10 | Roll back to the previous deployment | The old version is back within minutes |
 | 11 | Light load: 20 visitors at once for one minute, on Starter | No errors. Most pages in under 2 seconds |
 
-**No production if any of 1 to 9 fails.**
+**No production if any of 1 to 9 fails.** Before production, also check that `STAGING_PASSWORD` is not set there, or visitors would be locked out.
 
 ## 9. Backup and restore practice
 

@@ -100,7 +100,7 @@ Found earlier and not part of this work:
 - Some malformed requests give a 500 error, and very large uploads are untested.
 - Admin lists stop at 200 listings and 50 reports. There is no record of which admin did what.
 - No privacy policy, terms, or tool to delete a person's data. Check the Personal Data Protection Act.
-- No automatic checks on GitHub.
+- Automatic checks on GitHub were added later: `.github/workflows/check.yml`.
 
 ## Needed before deployment
 
